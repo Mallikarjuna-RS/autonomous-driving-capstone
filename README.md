@@ -1,5 +1,7 @@
 # Autonomous Driving AI
 
+**Live app:** https://mallikarjuna-autonomous-driving.streamlit.app
+
 Capstone project for the IIT Delhi AI/ML programme. It has two parts, shown as two tabs in one Streamlit app.
 
 1. **Vehicle detection:** upload a road image and the model draws a box around each vehicle, cyclist or pedestrian.
