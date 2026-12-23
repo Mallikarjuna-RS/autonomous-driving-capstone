@@ -1,0 +1,19 @@
+.venv/
+.DS_Store
+__pycache__/
+.ipynb_checkpoints/
+.streamlit/secrets.toml
+
+# Raw data stays on the laptop
+Images/
+labels.csv
+Tesla - Deaths.csv
+data/images/
+data/labels/
+
+# Large or repeated training files
+yolo26n.pt
+outputs/trial/
+outputs/full/weights/
+train_batch*.jpg
+val_batch*.jpg

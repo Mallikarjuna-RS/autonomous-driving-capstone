@@ -1,0 +1,12 @@
+class,precision,recall,mAP50
+car,0.851,0.887,0.922
+bus,0.86,0.884,0.914
+pickup_truck,0.766,0.809,0.852
+articulated_truck,0.766,0.768,0.845
+bicycle,0.711,0.833,0.79
+motorcycle,0.801,0.615,0.697
+work_van,0.584,0.649,0.578
+single_unit_truck,0.589,0.487,0.545
+pedestrian,0.713,0.372,0.455
+motorized_vehicle,0.57,0.35,0.411
+non-motorized_vehicle,0.401,0.211,0.184
