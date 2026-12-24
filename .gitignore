@@ -12,7 +12,7 @@ data/images/
 data/labels/
 
 # Large or repeated training files
-yolo26n.pt
+/yolo26n.pt
 outputs/trial/
 outputs/full/weights/
 train_batch*.jpg

@@ -21,15 +21,29 @@ GROUP_COLORS = {
 
 # ---------- Tab 1: vehicle detection ----------
 
+ROAD_MODEL = "Road-camera model (trained in this project)"
+GENERAL_MODEL = "General model (original YOLO26n)"
+MODELS = {
+    # name: (weights file, classes to show; None means all classes)
+    ROAD_MODEL: ("models/best.pt", None),
+    GENERAL_MODEL: ("models/yolo26n.pt", [0, 1, 2, 3, 5, 7]),   # person, bicycle, car, motorcycle, bus, truck
+}
+MODEL_NOTES = {
+    ROAD_MODEL: "Best for road-camera images like the samples. It can be wrong on close-up or street-level photos.",
+    GENERAL_MODEL: "Better for everyday photos. It has no separate classes for vans or pickup trucks.",
+}
+
 @st.cache_resource
-def load_model():
+def load_model(weights):
     from ultralytics import YOLO
-    return YOLO("models/best.pt")
+    return YOLO(weights)
 
 
-def predict_image(image, confidence):
+def predict_image(image, confidence, model_name):
+    weights, classes = MODELS[model_name]
+    model = load_model(weights)
     start = time.time()
-    result = load_model().predict(image, conf=confidence, verbose=False)[0]
+    result = model.predict(image, conf=confidence, classes=classes, verbose=False)[0]
     milliseconds = (time.time() - start) * 1000
 
     annotated = result.plot()[:, :, ::-1]      # BGR to RGB
@@ -51,6 +65,8 @@ def detection_tab():
             file = st.selectbox("Choose a sample", samples, format_func=lambda p: p.name)
         else:
             file = st.file_uploader("Upload a road image", type=["jpg", "jpeg", "png"])
+        model_name = st.selectbox("Model", list(MODELS))
+        st.caption(MODEL_NOTES[model_name])
         confidence = st.slider("Confidence threshold", 0.10, 0.90, 0.40, 0.05)
         st.caption("A lower threshold finds more objects but gives more false detections.")
 
@@ -67,7 +83,7 @@ def detection_tab():
 
     with right:
         with st.spinner("Detecting vehicles..."):
-            annotated, detections, milliseconds = predict_image(image, confidence)
+            annotated, detections, milliseconds = predict_image(image, confidence, model_name)
         st.image(annotated, width="stretch")
 
     with left:
@@ -88,15 +104,17 @@ def detection_tab():
         table.dataframe(detections, width="stretch", hide_index=True)
         table.download_button("Download CSV", detections.to_csv(index=False), "detections.csv", "text/csv")
 
-    with st.expander("How accurate is this model?"):
-        st.write("YOLO26n, fine-tuned on 3,938 road-camera images and scored on 844 unseen test images: "
+    with st.expander("How accurate are the models?"):
+        st.write("**Road-camera model:** YOLO26n, fine-tuned on 3,938 road-camera images and scored on 844 unseen test images: "
                  "**mAP50 0.654**, precision 0.692, recall 0.624.")
         scores = pd.read_csv("outputs/test_results.csv")
         fig = px.bar(scores, x="mAP50", y="class", orientation="h", text="mAP50", title="Test mAP50 by class")
         fig.update_yaxes(autorange="reversed", title=None)
         fig.update_xaxes(range=[0, 1])
         st.plotly_chart(fig, width="stretch")
-        st.caption("Pedestrians and rare classes are often missed. This is a course project, "
+        st.write("**General model:** the original YOLO26n, trained on the COCO dataset. "
+                 "It was not scored on this project's test images, because its classes are different.")
+        st.caption("These scores apply to road-camera images like the training data. Pedestrians and rare classes are often missed. This is a course project, "
                    "not a safety system.")
 
 

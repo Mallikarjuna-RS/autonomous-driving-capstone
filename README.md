@@ -22,6 +22,13 @@ Capstone project for the IIT Delhi AI/ML programme. It has two parts, shown as t
 
 The model is strong on cars (mAP50 0.92) and buses (0.91). It is weak on pedestrians (0.46), motorized vehicles (0.41) and non-motorized vehicles (0.18). It is a course project, not a safety system.
 
+The scores apply to road-camera images like the training data. On close-up or street-level photos the model can be wrong; for example, it labelled a small car as a bus. The app therefore offers two models:
+
+| Model | Best for |
+|---|---|
+| Road-camera model (trained in this project) | Road-camera images, 11 classes |
+| General model (original YOLO26n) | Everyday photos; no separate classes for vans or pickup trucks |
+
 ## Part 2: Tesla analysis
 
 - 294 fatal accidents and 353 deaths, of which 19 deaths are verified as involving Autopilot
@@ -43,7 +50,8 @@ streamlit run app.py
 |---|---|
 | `Autonomous_veich.ipynb` | Data preparation, training, evaluation and Tesla analysis |
 | `app.py` | Streamlit dashboard |
-| `models/best.pt` | Trained detector |
+| `models/best.pt` | Detector trained in this project |
+| `models/yolo26n.pt` | Original YOLO26n weights |
 | `data/tesla_clean.csv` | Cleaned Tesla data, without victims' names |
 | `outputs/` | Charts and test results |
 | `sample_images/` | Demo images |
